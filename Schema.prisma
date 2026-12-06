@@ -1,0 +1,92 @@
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BORROWED
+  RETURNED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model BorrowRequest {
+  id          String       @id @default(uuid())
+  userId      String
+  bookId      String
+
+  status      BorrowStatus @default(PENDING)
+
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+
+  fineAmount  Float        @default(0)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book        Book         @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status])
+}
+
+model Space {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  capacity    Int       @default(1)
+  location    String?
+  isAvailable Boolean   @default(true)
+
+  bookings    Booking[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+
+  userId      String
+  spaceId     String
+
+  startTime   DateTime
+  endTime     DateTime
+
+  status      BookingStatus @default(PENDING)
+
+  purpose     String?
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space       Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([spaceId])
+  @@index([startTime, endTime])
+}
+
+model User {
+  id             String          @id @default(uuid())
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Book {
+  id             String          @id @default(uuid())
+  borrowRequests BorrowRequest[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
